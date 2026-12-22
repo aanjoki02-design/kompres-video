@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.PandaCompressor" parent="Theme.AppCompat.Light.NoActionBar" />
+</resources>
