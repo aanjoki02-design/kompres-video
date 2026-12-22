@@ -99,7 +99,7 @@ class VideoTranscoder(private val context: Context) {
                 decoder.releaseOutputBuffer(outputIndex, true)
                 if (eos && !signaledEncoderEos) {
                     signaledEncoderEos = true
-                    encoder.signalEndOfInputSurface()
+                    encoder.signalEndOfInputStream()
                 }
             }
 
