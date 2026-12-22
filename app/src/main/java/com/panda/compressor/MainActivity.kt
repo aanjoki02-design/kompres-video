@@ -97,7 +97,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave).setOnClickListener { saveOutput() }
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnShare).setOnClickListener { shareOutput() }
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnReplace).setOnClickListener { replaceOriginal() }
-        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnBackResult).setOnClickListener { showStep(2) }
         findViewById<android.widget.ImageButton>(R.id.btnRename).setOnClickListener { etOutputName.requestFocus() }
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelCustomSize).setOnClickListener { findViewById<EditText>(R.id.etCustomSize).text.clear() }
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnApplyCustomSize).setOnClickListener { Toast.makeText(this, "Ukuran custom diterapkan", Toast.LENGTH_SHORT).show() }
@@ -195,26 +194,51 @@ class MainActivity : AppCompatActivity() {
         tvProgressStatus.text = "Memperkecil file Anda..."
         progressCircular.progress = 10
         tvProgressPercent.text = "10%"
-        val preset = "Medium"
-        val format = selectedFormatExtension()
+        val format = "mp4"
         val output = File(cacheDir, "processed_${System.currentTimeMillis()}.$format").absolutePath
-        val result = RustCompression.execute(input, output, preset)
-        progressCircular.progress = 100
-        tvProgressPercent.text = "100%"
-        tvProgressStatus.text = "Hampir selesai..."
-        when (result) {
-            is CompressionResult.Success -> {
-                val compressedSize = File(result.output_path).length()
-                tvSaved.text = "${humanSize((originalSize - compressedSize).coerceAtLeast(0))} DIHEMAT"
-                tvCompressedCompare.text = "Sudah dikompres: ${humanSize(compressedSize)} • ${if (width > 0) "${width}×${height}" else "Resolusi?"}"
-                tvOutputLocation.text = "Lokasi: DCIM/Kompres Video/${etOutputName.text}.${format}"
-                findViewById<ImageView>(R.id.ivResult).setImageURI(selectedUri)
-                showStep(3)
+        val sourceWidth = if (width > 0) width else 1280
+        val sourceHeight = if (height > 0) height else 720
+        val target = if (findViewById<android.widget.RadioButton>(R.id.rbEasySmall).isChecked) {
+            480 to 270
+        } else if (findViewById<android.widget.RadioButton>(R.id.rbEasyLarge).isChecked) {
+            sourceWidth to sourceHeight
+        } else {
+            720 to (720 * sourceHeight / sourceWidth.coerceAtLeast(1)).coerceAtLeast(2)
+        }
+        val targetWidth = (target.first / 2) * 2
+        val targetHeight = (target.second / 2) * 2
+        val durationSeconds = (duration / 1_000L).coerceAtLeast(1)
+        val targetBitrate = ((16.0 * 8 * 1024 * 1024) / durationSeconds - 128_000).toInt().coerceIn(250_000, 8_000_000)
+        try {
+            val uri = selectedUri ?: throw IllegalStateException("Video tidak dipilih")
+            VideoTranscoder(this).transcode(uri, File(output), targetWidth, targetHeight, targetBitrate, 0L, 0L) { progress ->
+                runOnUiThread {
+                    progressCircular.progress = progress
+                    tvProgressPercent.text = "$progress%"
+                    tvProgressStatus.text = when {
+                        progress < 35 -> "Memperkecil file Anda..."
+                        progress < 85 -> "Sedang memproses video..."
+                        else -> "Hampir selesai..."
+                    }
+                }
             }
-            is CompressionResult.Error -> {
-                tvProgressStatus.text = "Gagal: ${result.error}"
+            val resultFile = File(output)
+            if (!resultFile.exists() || resultFile.length() <= 0L) throw IllegalStateException("File hasil tidak dibuat")
+            val compressedSize = resultFile.length()
+            progressCircular.progress = 100
+            tvProgressPercent.text = "100%"
+            if (compressedSize >= originalSize && originalSize > 0L) {
+                Snackbar.make(findViewById(android.R.id.content), "Hasil belum lebih kecil dari file asli. Coba preset yang lebih kecil.", Snackbar.LENGTH_LONG).show()
             }
-            CompressionResult.UserCancelled -> tvProgressStatus.text = "Dibatalkan"
+            tvSaved.text = "${humanSize((originalSize - compressedSize).coerceAtLeast(0))} DIHEMAT"
+            tvCompressedCompare.text = "Sudah dikompres: ${humanSize(compressedSize)} • ${targetWidth}×${targetHeight}"
+            tvOutputLocation.text = "Lokasi: DCIM/Kompres Video/${etOutputName.text}.${format}"
+            findViewById<ImageView>(R.id.ivResult).setImageURI(selectedUri)
+            showStep(3)
+        } catch (error: Exception) {
+            tvProgressStatus.text = "Gagal: ${error.message ?: error.javaClass.simpleName}"
+            Snackbar.make(findViewById(android.R.id.content), "Kompresi gagal: ${error.message ?: error.javaClass.simpleName}", Snackbar.LENGTH_INDEFINITE)
+                .setAction("Tutup") { showStep(1) }.show()
         }
     }
 
@@ -225,7 +249,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun saveOutput() {
-        val format = selectedFormatExtension()
+        val format = "mp4"
         val source = findLastProcessedFile(format) ?: run {
             Toast.makeText(this, "Tidak ada file hasil", Toast.LENGTH_SHORT).show()
             return
@@ -248,7 +272,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } else {
-            val file = findLastProcessedFile(selectedFormatExtension())
+            val file = findLastProcessedFile("mp4")
             if (file == null) { Toast.makeText(this, "Tidak ada file hasil", Toast.LENGTH_SHORT).show(); return }
             val authority = "$packageName.fileprovider"
             val shareUri = androidx.core.content.FileProvider.getUriForFile(this, authority, file)

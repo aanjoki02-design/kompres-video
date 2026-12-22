@@ -133,12 +133,11 @@
                     <ImageButton android:id="@+id/btnRename" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/ic_menu_edit" android:contentDescription="Rename" />
                 </LinearLayout>
                 <TextView android:id="@+id/tvOutputLocation" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lokasi: DCIM/Kompres Video/" android:textColor="@color/text_secondary" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btnBackResult" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="KEMBALI" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btnReplace" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="GANTI" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btnShare" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="BERBAGI" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="SIMPAN" />
-                </LinearLayout>
+                <GridLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2" android:alignmentMode="alignMargins" android:useDefaultMargins="true">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnReplace" android:layout_width="0dp" android:layout_height="48dp" android:layout_columnWeight="1" android:text="GANTI" android:textSize="12sp" android:maxLines="1" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnShare" android:layout_width="0dp" android:layout_height="48dp" android:layout_columnWeight="1" android:text="BERBAGI" android:textSize="12sp" android:maxLines="1" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="48dp" android:layout_columnWeight="1" android:layout_columnSpan="2" android:text="SIMPAN" android:textSize="12sp" android:maxLines="1" />
+                </GridLayout>
             </LinearLayout>
         </ScrollView>
     </ViewFlipper>
