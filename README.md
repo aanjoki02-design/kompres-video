@@ -1,4 +1,4 @@
-# [Nama Aplikasi]
+# Kompers Vedio
 
 Aplikasi kompresi video untuk Android yang bebas iklan.
 
