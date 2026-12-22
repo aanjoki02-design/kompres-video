@@ -126,7 +126,7 @@ class MainActivity : AppCompatActivity() {
     private fun requestBatchAccess() {
         val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO else Manifest.permission.READ_EXTERNAL_STORAGE
         if (Build.VERSION.SDK_INT >= 33 || ContextCompat.checkSelfPermission(this, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            pickMultipleVisualMedia.launch(PickVisualMediaRequest.Builder().setMimeType("video/*").build())
+            pickMultipleVisualMedia.launch(PickVisualMediaRequest.Builder().setMediaType(PickVisualMedia.VideoOnly).build())
         } else {
             requestPermission.launch(permission)
         }
@@ -135,7 +135,7 @@ class MainActivity : AppCompatActivity() {
     private fun openVideoPicker() {
         try {
             if (ActivityResultContracts.PickVisualMedia.isPhotoPickerAvailable(this)) {
-                pickVisualMedia.launch(PickVisualMediaRequest.Builder().setMimeType("video/*").build())
+                pickVisualMedia.launch(PickVisualMediaRequest.Builder().setMediaType(PickVisualMedia.VideoOnly).build())
                 return
             }
         } catch (_: Exception) {
