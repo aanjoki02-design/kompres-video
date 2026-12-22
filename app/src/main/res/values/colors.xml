@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_background">#07171C</color>
+    <color name="card_background">#10282F</color>
+    <color name="card_background_alt">#17343C</color>
+    <color name="accent_green">#20E58C</color>
+    <color name="accent_green_dark">#128F62</color>
+    <color name="text_primary">#F5FBFC</color>
+    <color name="text_secondary">#AABBC0</color>
+    <color name="divider">#365159</color>
+    <color name="warning">#FFB74D</color>
+    <color name="launcher_background">#0B2229</color>
+</resources>

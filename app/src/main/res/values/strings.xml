@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Kompres Video</string>
+    <string name="select_video">Select Video</string>
+    <string name="compress_video">Compress Video</string>
+    <string name="batch_compress">Batch Compress</string>
+    <string name="replace_original">Replace original file</string>
+    <string name="show_comparison">Show comparison</string>
+    <string name="no_video_selected">No video selected</string>
+    <string name="compression_failed">Compression failed</string>
+    <string name="compression_success">Compression completed!</string>
+    <string name="compression_cancelled">Compression cancelled</string>
+    <string name="batch_completed">Batch compression completed</string>
+</resources>
