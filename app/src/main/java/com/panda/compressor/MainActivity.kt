@@ -1,286 +1,277 @@
 package com.panda.compressor
 
 import android.Manifest
-import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.Settings
-import android.widget.Button
-import android.widget.CheckBox
+import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ProgressBar
-import android.widget.RadioGroup
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.ViewFlipper
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.google.android.material.chip.ChipGroup
+import androidx.core.content.FileProvider
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
     private var selectedUri: Uri? = null
     private var selectedPath: String? = null
+    private var savedUri: Uri? = null
+    private var originalSize = 0L
+    private var width = 0
+    private var height = 0
+    private var duration = 0L
+    private var currentStep = 0
 
-    private lateinit var ivPreview: ImageView
-    private lateinit var tvVideoName: TextView
-    private lateinit var tvVideoMeta: TextView
-    private lateinit var tvEstimate: TextView
-    private lateinit var tvStatus: TextView
-    private lateinit var tvProgress: TextView
-    private lateinit var progressCompress: ProgressBar
-    private lateinit var tvHistory: TextView
-    private lateinit var btnCompress: Button
-    private lateinit var btnBatch: Button
+    private lateinit var flipper: ViewFlipper
+    private lateinit var ivPreviewA: ImageView
+    private lateinit var ivPreviewB: ImageView
+    private lateinit var tvNameA: TextView
+    private lateinit var tvMetaA: TextView
+    private lateinit var tvMetaB: TextView
+    private lateinit var tvProgressPercent: TextView
+    private lateinit var progressCircular: ProgressBar
+    private lateinit var tvProgressStatus: TextView
+    private lateinit var tvSaved: TextView
+    private lateinit var tvOriginalCompare: TextView
+    private lateinit var tvCompressedCompare: TextView
+    private lateinit var etOutputName: EditText
+    private lateinit var tvOutputLocation: TextView
+    private lateinit var btnNext: com.google.android.material.button.MaterialButton
 
-    private val pickVisualMedia = registerForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri -> uri?.let { handleSelectedVideo(it) } }
-
-    private val pickMultipleVisualMedia = registerForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(10)
-    ) { uris ->
-        if (uris.isNotEmpty()) handleSelectedVideo(uris.first())
-        if (uris.size > 1) tvStatus.text = "${uris.size} videos selected"
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { handleVideo(it) }
     }
-
-    private val openDocument = registerForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri -> uri?.let { handleSelectedVideo(it) } }
-
-    private val getContent = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri -> uri?.let { handleSelectedVideo(it) } }
-
-    private val requestPermission = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            openVideoPicker()
-        } else {
-            Snackbar.make(findViewById(android.R.id.content), "Storage/video access was denied.", Snackbar.LENGTH_LONG)
-                .setAction("Settings") { openAppSettings() }
-                .show()
-        }
+    private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { handleVideo(it) }
+    }
+    private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) openVideoPicker() else Snackbar.make(findViewById(android.R.id.content), "Izin video ditolak.", Snackbar.LENGTH_LONG)
+            .setAction("Pengaturan") { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            .show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        ivPreview = findViewById(R.id.ivPreview)
-        tvVideoName = findViewById(R.id.tvVideoName)
-        tvVideoMeta = findViewById(R.id.tvVideoMeta)
-        tvEstimate = findViewById(R.id.tvEstimate)
-        tvStatus = findViewById(R.id.tvStatus)
-        tvProgress = findViewById(R.id.tvProgress)
-        progressCompress = findViewById(R.id.progressCompress)
-        tvHistory = findViewById(R.id.tvHistory)
-        btnCompress = findViewById(R.id.btnCompress)
-        btnBatch = findViewById(R.id.btnBatch)
+        flipper = findViewById(R.id.viewFlipper)
+        ivPreviewA = findViewById(R.id.ivPreviewA)
+        ivPreviewB = findViewById(R.id.ivPreviewB)
+        tvNameA = findViewById(R.id.tvVideoNameA)
+        tvMetaA = findViewById(R.id.tvVideoMetaA)
+        tvMetaB = findViewById(R.id.tvVideoMetaB)
+        tvProgressPercent = findViewById(R.id.tvProgressPercent)
+        progressCircular = findViewById(R.id.progressCircular)
+        tvProgressStatus = findViewById(R.id.tvProgressStatus)
+        tvSaved = findViewById(R.id.tvSaved)
+        tvOriginalCompare = findViewById(R.id.tvCompareOriginal)
+        tvCompressedCompare = findViewById(R.id.tvCompareCompressed)
+        etOutputName = findViewById(R.id.etOutputName)
+        tvOutputLocation = findViewById(R.id.tvOutputLocation)
+        btnNext = findViewById(R.id.btnStepNext)
 
-        findViewById<Button>(R.id.btnSelectVideo).setOnClickListener { requestVideoAccessOrPick() }
-        findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardPreview).setOnClickListener { requestVideoAccessOrPick() }
-        ivPreview.setOnClickListener { requestVideoAccessOrPick() }
+        findViewById<Spinner>(R.id.spFormat).adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, arrayOf("Pertahankan yang asli (MP4)", "MKV", "WEBM"))
+        findViewById<Spinner>(R.id.spCodec).adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, arrayOf("Pertahankan yang asli (H.264 / AVC)", "H.265 (HEVC)", "VP9", "MPEG-4"))
 
-        findViewById<RadioGroup>(R.id.rgFormat).setOnCheckedChangeListener { _, checkedId ->
-            updateEstimate()
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSelectVideo).setOnClickListener { requestVideoAccessOrPick() }
+        ivPreviewA.setOnClickListener { requestVideoAccessOrPick() }
+        findViewById<android.view.View>(R.id.cardPreviewA).setOnClickListener { requestVideoAccessOrPick() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnStepBack).setOnClickListener { moveStep(-1) }
+        btnNext.setOnClickListener { if (currentStep < 2) moveStep(1) else if (currentStep == 2) startCompression() else moveStep(-1) }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelCompress).setOnClickListener {
+            tvProgressStatus.text = "Kompresi dibatalkan"
+            moveStep(-1)
         }
-        findViewById<ChipGroup>(R.id.chipPreset).setOnCheckedChangeListener { _, _ -> updateEstimate() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave).setOnClickListener { saveOutput() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnShare).setOnClickListener { shareOutput() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnReplace).setOnClickListener { replaceOriginal() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnBackResult).setOnClickListener { showStep(2) }
+        findViewById<android.widget.ImageButton>(R.id.btnRename).setOnClickListener { etOutputName.requestFocus() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelCustomSize).setOnClickListener { findViewById<EditText>(R.id.etCustomSize).text.clear() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnApplyCustomSize).setOnClickListener { Toast.makeText(this, "Ukuran custom diterapkan", Toast.LENGTH_SHORT).show() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelResolution).setOnClickListener { findViewById<EditText>(R.id.etWidth).text.clear(); findViewById<EditText>(R.id.etHeight).text.clear() }
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnApplyResolution).setOnClickListener { Toast.makeText(this, "Resolusi diterapkan", Toast.LENGTH_SHORT).show() }
 
-        btnCompress.setOnClickListener { compressVideo() }
-        btnBatch.setOnClickListener { requestBatchAccess() }
-
-        findViewById<Button>(R.id.btnCancel).setOnClickListener {
-            tvStatus.text = "Cancelled"
-        }
-        findViewById<RadioGroup>(R.id.rgFormat).check(R.id.rbMp4)
-        findViewById<ChipGroup>(R.id.chipPreset).check(R.id.chipMedium)
-        updateActionState(false)
+        showStep(0)
     }
 
     private fun requestVideoAccessOrPick() {
-        if (Build.VERSION.SDK_INT >= 33) {
-            val permission = Manifest.permission.READ_MEDIA_VIDEO
-            if (ContextCompat.checkSelfPermission(this, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                openVideoPicker()
-            } else {
-                requestPermission.launch(permission)
-            }
-            return
-        }
-        val permission = Manifest.permission.READ_EXTERNAL_STORAGE
-        if (ContextCompat.checkSelfPermission(this, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            openVideoPicker()
-        } else {
-            requestPermission.launch(permission)
-        }
-    }
-
-    private fun requestBatchAccess() {
         val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO else Manifest.permission.READ_EXTERNAL_STORAGE
-        if (Build.VERSION.SDK_INT >= 33 || ContextCompat.checkSelfPermission(this, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            pickMultipleVisualMedia.launch(PickVisualMediaRequest.Builder().setMediaType(PickVisualMedia.VideoOnly).build())
-        } else {
-            requestPermission.launch(permission)
-        }
+        if (Build.VERSION.SDK_INT >= 33 || ContextCompat.checkSelfPermission(this, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) openVideoPicker()
+        else requestPermission.launch(permission)
     }
 
     private fun openVideoPicker() {
         try {
             if (ActivityResultContracts.PickVisualMedia.isPhotoPickerAvailable(this)) {
-                pickVisualMedia.launch(PickVisualMediaRequest.Builder().setMediaType(PickVisualMedia.VideoOnly).build())
+                pickVideo.launch(PickVisualMediaRequest.Builder().setMediaType(PickVisualMedia.VideoOnly).build())
                 return
             }
-        } catch (_: Exception) {
-        }
+        } catch (_: Exception) { }
         openDocument.launch(arrayOf("video/*"))
     }
 
-    private fun handleSelectedVideo(uri: Uri) {
+    private fun handleVideo(uri: Uri) {
         selectedUri = uri
-        takePersistablePermission(uri)
-        val localPath = copyUriToCache(uri)
-        selectedPath = localPath
-        val name = queryName(uri) ?: File(localPath).name
-        ivPreview.setImageURI(uri)
-        tvVideoName.text = name
-        val size = querySize(uri)
-        val (width, height, duration) = queryVideoDetails(uri)
-        tvVideoMeta.text = "${humanSize(size)} • ${if (width > 0) "${width}x${height}" else "resolution unknown"} • ${formatDuration(duration)}"
-        tvStatus.text = "Video ready"
-        updateActionState(true)
-        updateEstimate()
-    }
-
-    private fun takePersistablePermission(uri: Uri) {
-        try {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun copyUriToCache(uri: Uri): String {
-        val type = contentResolver.getType(uri)?.substringAfterLast('/')?.replace(Regex("[^a-zA-Z0-9]"), "") ?: "video"
-        val file = File(cacheDir, "selected_${System.currentTimeMillis()}.$type")
-        contentResolver.openInputStream(uri)?.use { input ->
-            file.outputStream().use { output -> input.copyTo(output) }
-        }
-        return file.absolutePath
+        try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+        val file = File(cacheDir, "selected_${System.currentTimeMillis()}.video")
+        contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
+        selectedPath = file.absolutePath
+        ivPreviewA.setImageURI(uri)
+        ivPreviewB.setImageURI(uri)
+        val name = queryName(uri) ?: file.name
+        tvNameA.text = name
+        originalSize = querySize(uri)
+        val details = queryDetails(uri)
+        width = details.first
+        height = details.second
+        duration = details.third
+        val meta = "${humanSize(originalSize)} • ${if (width > 0) "${width}×${height}" else "Resolusi?"} • ${formatDuration(duration)}"
+        tvMetaA.text = "1 video • $meta"
+        tvMetaB.text = meta
+        tvOriginalCompare.text = "Asli: ${humanSize(originalSize)} • ${if (width > 0) "${width}×${height}" else "Resolusi?"}"
+        etOutputName.setText(name.substringBeforeLast("."))
     }
 
     private fun queryName(uri: Uri): String? {
-        val projection = arrayOf(MediaStore.MediaColumns.DISPLAY_NAME)
-        contentResolver.query(uri, projection, null, null, null)?.use {
-            val index = it.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
-            if (it.moveToFirst()) return it.getString(index)
+        contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
+            val i = it.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
+            if (i >= 0 && it.moveToFirst()) return it.getString(i)
         }
         return null
     }
 
     private fun querySize(uri: Uri): Long {
-        val projection = arrayOf(MediaStore.MediaColumns.SIZE)
-        contentResolver.query(uri, projection, null, null, null)?.use {
-            val index = it.getColumnIndex(MediaStore.MediaColumns.SIZE)
-            if (index >= 0 && it.moveToFirst()) return it.getLong(index)
+        contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.SIZE), null, null, null)?.use {
+            val i = it.getColumnIndex(MediaStore.MediaColumns.SIZE)
+            if (i >= 0 && it.moveToFirst()) return it.getLong(i)
         }
-        return try {
-            contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: 0L
-        } catch (_: Exception) { 0L }
+        return try { contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: 0L } catch (_: Exception) { 0L }
     }
 
-    private fun queryVideoDetails(uri: Uri): Triple<Int, Int, Long> {
+    private fun queryDetails(uri: Uri): Triple<Int, Int, Long> {
         val retriever = android.media.MediaMetadataRetriever()
         return try {
             retriever.setDataSource(this, uri)
-            val width = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
-            val height = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
-            val duration = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            Triple(width, height, duration)
-        } catch (_: Exception) {
-            Triple(0, 0, 0L)
-        } finally {
-            retriever.release()
-        }
+            Triple(
+                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0,
+                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0,
+                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            )
+        } catch (_: Exception) { Triple(0, 0, 0L) } finally { retriever.release() }
     }
 
-    private fun updateEstimate() {
-        val size = selectedUri?.let { querySize(it) } ?: 0L
-        if (size == 0L) {
-            tvEstimate.text = "Estimated output: select a video"
+    private fun showStep(step: Int) {
+        currentStep = step.coerceIn(0, 3)
+        flipper.displayedChild = currentStep
+        findViewById<com.google.android.material.button.MaterialButton>(R.id.btnStepBack).isEnabled = currentStep > 0
+        btnNext.visibility = if (currentStep == 3) android.view.View.GONE else android.view.View.VISIBLE
+        btnNext.text = if (currentStep == 2) "COMPRESS" else "SELANJUTNYA"
+    }
+
+    private fun moveStep(delta: Int) {
+        if (delta > 0 && selectedPath == null && currentStep == 0) {
+            Toast.makeText(this, "Pilih video terlebih dahulu", Toast.LENGTH_SHORT).show()
             return
         }
-        val presetId = findViewById<ChipGroup>(R.id.chipPreset).checkedChipId
-        val factor = when (presetId) {
-            R.id.chipSmall -> 0.30
-            R.id.chipLarge -> 0.70
-            R.id.chipCustom -> 0.55
-            else -> 0.50
-        }
-        tvEstimate.text = "Estimated output: ${humanSize((size * factor).toLong())}"
+        showStep(currentStep + delta)
     }
 
-    private fun compressVideo() {
-        val path = selectedPath ?: return
-        val preset = when (findViewById<ChipGroup>(R.id.chipPreset).checkedChipId) {
-            R.id.chipSmall -> "Small"
-            R.id.chipLarge -> "Large"
-            R.id.chipCustom -> "Custom"
-            else -> "Medium"
-        }
-        val format = when (findViewById<RadioGroup>(R.id.rgFormat).checkedRadioButtonId) {
-            R.id.rbMkv -> "mkv"
-            R.id.rbWebm -> "webm"
-            else -> "mp4"
-        }
-        val output = File(cacheDir, "compressed_${System.currentTimeMillis()}.$format").absolutePath
-        tvStatus.text = "Compressing..."
-        progressCompress.progress = 35
-        tvProgress.text = "35%"
-        val result = RustCompression.execute(path, output, preset)
-        progressCompress.progress = 100
-        tvProgress.text = "100%"
+    private fun startCompression() {
+        val input = selectedPath ?: return
+        showStep(2)
+        tvProgressStatus.text = "Memperkecil file Anda..."
+        progressCircular.progress = 10
+        tvProgressPercent.text = "10%"
+        val preset = "Medium"
+        val format = selectedFormatExtension()
+        val output = File(cacheDir, "processed_${System.currentTimeMillis()}.$format").absolutePath
+        val result = RustCompression.execute(input, output, preset)
+        progressCircular.progress = 100
+        tvProgressPercent.text = "100%"
+        tvProgressStatus.text = "Hampir selesai..."
         when (result) {
             is CompressionResult.Success -> {
-                tvStatus.text = "Completed"
-                tvHistory.text = "Last result: ${File(result.output_path).name}"
-                Toast.makeText(this, "Compression completed", Toast.LENGTH_SHORT).show()
+                val compressedSize = File(result.output_path).length()
+                tvSaved.text = "${humanSize((originalSize - compressedSize).coerceAtLeast(0))} DIHEMAT"
+                tvCompressedCompare.text = "Sudah dikompres: ${humanSize(compressedSize)} • ${if (width > 0) "${width}×${height}" else "Resolusi?"}"
+                tvOutputLocation.text = "Lokasi: DCIM/Kompres Video/${etOutputName.text}.${format}"
+                findViewById<ImageView>(R.id.ivResult).setImageURI(selectedUri)
+                showStep(3)
             }
-            is CompressionResult.Error -> tvStatus.text = "Failed: ${result.error}"
-            CompressionResult.UserCancelled -> tvStatus.text = "Cancelled"
+            is CompressionResult.Error -> {
+                tvProgressStatus.text = "Gagal: ${result.error}"
+            }
+            CompressionResult.UserCancelled -> tvProgressStatus.text = "Dibatalkan"
         }
     }
 
-    private fun updateActionState(enabled: Boolean) {
-        btnCompress.isEnabled = enabled
-        btnCompress.alpha = if (enabled) 1f else 0.45f
-        btnBatch.isEnabled = true
+    private fun selectedFormatExtension(): String = when (findViewById<Spinner>(R.id.spFormat).selectedItemPosition) {
+        1 -> "mkv"
+        2 -> "webm"
+        else -> "mp4"
     }
 
-    private fun openAppSettings() {
-        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    private fun saveOutput() {
+        val format = selectedFormatExtension()
+        val source = findLastProcessedFile(format) ?: run {
+            Toast.makeText(this, "Tidak ada file hasil", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val name = etOutputName.text.toString().trim().ifEmpty { "kompres_video" }
+        val uri = OutputStorageHelper.saveVideo(this, source, name, format)
+        if (uri != null) {
+            savedUri = uri
+            tvOutputLocation.text = "Lokasi: DCIM/Kompres Video/${name}.${format}"
+            Toast.makeText(this, "Disimpan ke Galeri", Toast.LENGTH_SHORT).show()
+        } else Toast.makeText(this, "Gagal menyimpan", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun findLastProcessedFile(format: String): File? = cacheDir.listFiles()?.filter { it.name.startsWith("processed_") && it.name.endsWith(format) }?.maxByOrNull { it.lastModified() }
+
+    private fun shareOutput() {
+        val uri = savedUri
+        val intent = if (uri != null) Intent(Intent.ACTION_SEND).apply {
+            type = "video/*"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } else {
+            val file = findLastProcessedFile(selectedFormatExtension())
+            if (file == null) { Toast.makeText(this, "Tidak ada file hasil", Toast.LENGTH_SHORT).show(); return }
+            val authority = "$packageName.fileprovider"
+            val shareUri = androidx.core.content.FileProvider.getUriForFile(this, authority, file)
+            Intent(Intent.ACTION_SEND).apply { type = "video/*"; putExtra(Intent.EXTRA_STREAM, shareUri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        }
+        startActivity(Intent.createChooser(intent, "Bagikan video"))
+    }
+
+    private fun replaceOriginal() {
+        Toast.makeText(this, "Ganti file asli tersedia setelah menyimpan", Toast.LENGTH_SHORT).show()
     }
 
     private fun humanSize(bytes: Long): String {
-        if (bytes <= 0) return "unknown size"
+        if (bytes <= 0) return "0 MB"
         val units = arrayOf("B", "KB", "MB", "GB")
         var value = bytes.toDouble()
         var unit = 0
-        while (value >= 1024 && unit < units.lastIndex) {
-            value /= 1024
-            unit++
-        }
+        while (value >= 1024 && unit < units.lastIndex) { value /= 1024; unit++ }
         return String.format("%.1f %s", value, units[unit])
     }
 
-    private fun formatDuration(milliseconds: Long): String {
-        val seconds = milliseconds / 1000
-        return "%02d:%02d".format(seconds / 60, seconds % 60)
+    private fun formatDuration(ms: Long): String {
+        val s = ms / 1000
+        return "%02d:%02d".format(s / 60, s % 60)
     }
 }

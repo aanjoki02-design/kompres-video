@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Kompress Video</string>
+    <string name="app_name">Kompres Video</string>
     <string name="select_video">Select Video</string>
     <string name="compress_video">Compress Video</string>
     <string name="batch_compress">Batch Compress</string>

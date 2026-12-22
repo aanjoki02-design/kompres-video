@@ -1,180 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_background"
-    android:fillViewport="true">
+    android:orientation="vertical"
+    android:background="@color/app_background">
 
-    <LinearLayout
+    <ViewFlipper
+        android:id="@+id/viewFlipper"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="PANDA VIDEO COMPRESSOR"
-            android:textAlignment="center"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="KOMPRES VIDEO" android:textAlignment="center" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tahap 1 dari 4 • Ukuran" android:textColor="@color/accent_green" android:textStyle="bold" />
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardPreviewA" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:cardBackgroundColor="@color/card_background" app:cardCornerRadius="14dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                        <ImageView android:id="@+id/ivPreviewA" android:layout_width="match_parent" android:layout_height="150dp" android:scaleType="centerCrop" android:src="@drawable/ic_video_placeholder" />
+                        <TextView android:id="@+id/tvVideoNameA" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ketuk untuk memilih video" android:textColor="@color/text_primary" android:textStyle="bold" />
+                        <TextView android:id="@+id/tvVideoMetaA" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Jumlah • Ukuran • Resolusi • Durasi • Format • Codec" android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSelectVideo" android:layout_width="match_parent" android:layout_height="48dp" android:text="PILIH VIDEO" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardPreview"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardBackgroundColor="@color/card_background"
-            app:cardCornerRadius="14dp"
-            app:strokeColor="@color/accent_green"
-            app:strokeWidth="1dp">
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:cardBackgroundColor="@color/card_background" app:cardCornerRadius="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Compression Mudah" android:textColor="@color/text_primary" android:textStyle="bold" />
+                        <RadioGroup android:id="@+id/rgEasy" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <RadioButton android:id="@+id/rbEasySmall" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="File kecil — standar, paling cepat, resolusi rendah" android:textColor="@color/text_primary" />
+                            <RadioButton android:id="@+id/rbEasyMedium" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="File sedang — kualitas menengah, waktu sedang" android:textColor="@color/text_primary" android:checked="true" />
+                            <RadioButton android:id="@+id/rbEasyLarge" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="File besar — kualitas terbaik, resolusi asli" android:textColor="@color/text_primary" />
+                        </RadioGroup>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="12dp">
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:cardBackgroundColor="@color/card_background" app:cardCornerRadius="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Aplikasi Perpesanan" android:textColor="@color/text_primary" android:textStyle="bold" />
+                        <RadioGroup android:id="@+id/rgMessaging" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Messenger — 25 MB" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="WhatsApp — 16 MB" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Signal — 10 MB" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Telegram — 50 MB" android:textColor="@color/text_primary" />
+                        </RadioGroup>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                <ImageView
-                    android:id="@+id/ivPreview"
-                    android:layout_width="match_parent"
-                    android:layout_height="150dp"
-                    android:background="@color/card_background_alt"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_video_placeholder" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:cardBackgroundColor="@color/card_background" app:cardCornerRadius="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ukuran untuk Email" android:textColor="@color/text_primary" android:textStyle="bold" />
+                        <RadioGroup android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gmail, Yahoo, AOL — 25 MB" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Outlook, Hotmail — 10 MB" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GMX — 50 MB" android:textColor="@color/text_primary" />
+                        </RadioGroup>
+                        <EditText android:id="@+id/etCustomSize" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ukuran custom (MB)" android:inputType="numberDecimal" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancelCustomSize" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Batalkan" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btnApplyCustomSize" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Terapkan" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/tvVideoName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Tap to select a video"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvVideoMeta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Name • size • resolution • duration"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:cardBackgroundColor="@color/card_background" app:cardCornerRadius="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Resolusi Custom" android:textColor="@color/text_primary" android:textStyle="bold" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <EditText android:id="@+id/etWidth" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Lebar" android:inputType="number" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=" × " android:textColor="@color/text_primary" />
+                            <EditText android:id="@+id/etHeight" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Tinggi" android:inputType="number" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" />
+                        </LinearLayout>
+                        <CheckBox android:id="@+id/cbAspect" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pertahankan rasio aspek" android:textColor="@color/text_primary" android:checked="true" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancelResolution" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Batalkan" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btnApplyResolution" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Terapkan" />
+                        </LinearLayout>
+                        <RadioGroup android:id="@+id/rgResolution" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="240p" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="360p" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="480p" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="720p" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1080p" android:textColor="@color/text_primary" />
+                            <RadioButton android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1440p" android:textColor="@color/text_primary" />
+                        </RadioGroup>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </ScrollView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSelectVideo"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:text="SELECT VIDEO"
-            android:textColor="@color/accent_green"
-            app:strokeColor="@color/accent_green" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="OUTPUT FORMAT"
-            android:textColor="@color/text_primary"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/rgFormat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <RadioButton android:id="@+id/rbMp4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="MP4" android:textColor="@color/text_primary" />
-            <RadioButton android:id="@+id/rbMkv" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="MKV" android:textColor="@color/text_primary" />
-            <RadioButton android:id="@+id/rbWebm" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="WEBM" android:textColor="@color/text_primary" />
-        </RadioGroup>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="QUALITY PRESET"
-            android:textColor="@color/text_primary"
-            android:textStyle="bold" />
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipPreset"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:singleSelection="true">
-            <com.google.android.material.chip.Chip android:id="@+id/chipSmall" style="@style/Widget.MaterialComponents.Chip.Choice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Small" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipMedium" style="@style/Widget.MaterialComponents.Chip.Choice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Medium" android:checked="true" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipLarge" style="@style/Widget.MaterialComponents.Chip.Choice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Large" />
-            <com.google.android.material.chip.Chip android:id="@+id/chipCustom" style="@style/Widget.MaterialComponents.Chip.Choice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Custom" />
-        </com.google.android.material.chip.ChipGroup>
-
-        <TextView
-            android:id="@+id/tvEstimate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Estimated output: select a video"
-            android:textColor="@color/text_secondary" />
-
-        <CheckBox
-            android:id="@+id/cbReplaceOriginal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Replace original file (save storage)"
-            android:textColor="@color/text_primary" />
-
-        <CheckBox
-            android:id="@+id/cbComparison"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Show before/after comparison"
-            android:textColor="@color/text_primary" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:cardBackgroundColor="@color/card_background"
-            app:cardCornerRadius="12dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="10dp">
-                <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ready" android:textColor="@color/text_secondary" />
-                <ProgressBar android:id="@+id/progressCompress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" />
-                <TextView android:id="@+id/tvProgress" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="0%" android:textAlignment="center" android:textColor="@color/text_primary" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnCancel" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="center" android:text="Cancel" android:enabled="false" />
+        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="KOMPRES VIDEO" android:textAlignment="center" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tahap 2 dari 4 • Pengaturan" android:textColor="@color/accent_green" android:textStyle="bold" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/card_background" app:cardCornerRadius="14dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                        <ImageView android:id="@+id/ivPreviewB" android:layout_width="match_parent" android:layout_height="150dp" android:scaleType="centerCrop" android:src="@drawable/ic_video_placeholder" />
+                        <TextView android:id="@+id/tvVideoMetaB" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Belum ada video" android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Pangkas Video" android:textColor="@color/text_primary" android:textStyle="bold" />
+                <SeekBar android:id="@+id/sbTrimStart" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <SeekBar android:id="@+id/sbTrimEnd" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Format Video" android:textColor="@color/text_primary" android:textStyle="bold" />
+                <Spinner android:id="@+id/spFormat" android:layout_width="match_parent" android:layout_height="48dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Codec Video" android:textColor="@color/text_primary" android:textStyle="bold" />
+                <Spinner android:id="@+id/spCodec" android:layout_width="match_parent" android:layout_height="48dp" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </ScrollView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCompress"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="8dp"
-            android:enabled="false"
-            android:text="COMPRESS VIDEO"
-            android:textStyle="bold"
-            app:backgroundTint="@color/accent_green" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="24dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tahap 3 dari 4 • Proses" android:textAlignment="center" android:textColor="@color/accent_green" android:textStyle="bold" />
+            <FrameLayout android:layout_width="220dp" android:layout_height="220dp" android:layout_marginTop="24dp">
+                <ProgressBar android:id="@+id/progressCircular" style="?android:attr/progressBarStyleHorizontal" android:layout_width="220dp" android:layout_height="220dp" android:indeterminate="false" android:max="100" android:progress="0" android:progressDrawable="@drawable/circular_progress" />
+                <TextView android:id="@+id/tvProgressPercent" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="0%" android:textColor="@color/text_primary" android:textSize="34sp" android:textStyle="bold" />
+            </FrameLayout>
+            <TextView android:id="@+id/tvProgressStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Memperkecil file Anda..." android:textAlignment="center" android:textColor="@color/text_primary" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancelCompress" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="BATALKAN" />
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnBatch"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="BATCH COMPRESS"
-            android:textColor="@color/accent_green"
-            app:strokeColor="@color/accent_green" />
+        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <TextView android:id="@+id/tvSaved" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="0 MB DIHEMAT" android:textAlignment="center" android:textColor="@color/accent_green" android:textSize="22sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tahap 4 dari 4 • Hasil" android:textAlignment="center" android:textColor="@color/text_secondary" />
+                <ImageView android:id="@+id/ivResult" android:layout_width="match_parent" android:layout_height="180dp" android:layout_marginTop="8dp" android:scaleType="centerCrop" android:src="@drawable/ic_video_placeholder" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnCompare" android:layout_width="match_parent" android:layout_height="48dp" android:text="BANDINGKAN" />
+                <TextView android:id="@+id/tvCompareOriginal" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Asli: -" android:textColor="@color/text_primary" />
+                <TextView android:id="@+id/tvCompareCompressed" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sudah dikompres: -" android:textColor="@color/text_primary" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/etOutputName" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="Nama file output" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" />
+                    <ImageButton android:id="@+id/btnRename" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/ic_menu_edit" android:contentDescription="Rename" />
+                </LinearLayout>
+                <TextView android:id="@+id/tvOutputLocation" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lokasi: DCIM/Kompres Video/" android:textColor="@color/text_secondary" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnBackResult" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="KEMBALI" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnReplace" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="GANTI" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnShare" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="BERBAGI" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="SIMPAN" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </ViewFlipper>
 
-        <TextView
-            android:id="@+id/tvHistory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Last result: none"
-            android:textColor="@color/text_secondary" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:orientation="horizontal" android:padding="6dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnStepBack" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="KEMBALI" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnStepNext" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:layout_marginStart="8dp" android:text="SELANJUTNYA" />
     </LinearLayout>
-</ScrollView>
+</LinearLayout>
