@@ -17,8 +17,7 @@
         android:id="@+id/spPreset"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:promptText="Select Preset"/>
+        android:layout_marginTop="16dp"/>
 
     <Button
         android:id="@+id/btnBatchStart"
@@ -41,6 +40,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textSize="12sp"
-        android:textColor="@android:color_holo_green_dark"/>
+        android:textColor="@android:color/holo_green_dark"/>
 
 </LinearLayout>
