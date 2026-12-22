@@ -15,6 +15,7 @@ import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.appcompat.app.AppCompatActivity
@@ -125,7 +126,7 @@ class MainActivity : AppCompatActivity() {
     private fun requestBatchAccess() {
         val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO else Manifest.permission.READ_EXTERNAL_STORAGE
         if (Build.VERSION.SDK_INT >= 33 || ContextCompat.checkSelfPermission(this, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            pickMultipleVisualMedia.launch(PickVisualMedia.VideoMimeType)
+            pickMultipleVisualMedia.launch(PickVisualMediaRequest.Builder().setMimeType("video/*").build())
         } else {
             requestPermission.launch(permission)
         }
@@ -134,7 +135,7 @@ class MainActivity : AppCompatActivity() {
     private fun openVideoPicker() {
         try {
             if (ActivityResultContracts.PickVisualMedia.isPhotoPickerAvailable(this)) {
-                pickVisualMedia.launch(ActivityResultContracts.PickVisualMedia.SingleMimeType("video/*"))
+                pickVisualMedia.launch(PickVisualMediaRequest.Builder().setMimeType("video/*").build())
                 return
             }
         } catch (_: Exception) {
