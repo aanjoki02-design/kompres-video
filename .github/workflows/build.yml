@@ -28,14 +28,15 @@ jobs:
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort | head -n 1)
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
           rustup target add aarch64-linux-android
           cargo install cargo-ndk --locked
 
       - name: Build Rust native core
         run: |
-          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/25.2.9519653"
-          export NDK_HOME="$ANDROID_NDK_HOME"
+          export ANDROID_NDK="$ANDROID_NDK_ROOT"
+          export ANDROID_NDK_HOME="$ANDROID_NDK_ROOT"
+          export NDK_HOME="$ANDROID_NDK_ROOT"
           cargo ndk -t arm64-v8a -p 21 -o app/src/main/jniLibs build --release
 
       - name: Generate Gradle wrapper
